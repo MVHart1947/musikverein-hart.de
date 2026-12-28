@@ -105,6 +105,19 @@ Der Flyer wird nur angezeigt, wenn `aktiv: true` ist und die aktuelle Build-Zeit
 
 **Für eine neue Aktion:** neues Bild unter `assets/media/flyer/` hochladen, `bild`/`breite`/`hoehe`/`start`/`ende` in `_data/flyer.yml` anpassen, committen.
 
+## Heartbeat
+
+GitHub schaltet geplante Workflows nach 60 Tagen ohne Aktivität im Repo ab, damit auch den täglichen Deploy. [`.forgejo/workflows/heartbeat.yml`](.forgejo/workflows/heartbeat.yml) committet deshalb am 1. jedes Monats nach `main`. `main` ist geschützt, und der automatische Forgejo-Token kann dort nicht pushen. Der Workflow nutzt deshalb den Token eines Bot-Benutzers.
+
+**Einrichten:**
+
+1. In Forgejo einen eigenen Bot-Benutzer anlegen und ihm in diesem Repo Schreibrechte geben, sonst nirgends.
+2. Settings → Branches → Regel für `main`: Push nur für die Whitelist erlauben und dort nur den Bot-Benutzer eintragen.
+3. Token mit dem Recht `write:repository` erstellen und in 1Password ablegen. Der Bot kann sich nicht anmelden (Passwort-Login ist aus), deshalb erzeugt ihn ein Admin im Forgejo-Container: `forgejo admin user generate-access-token --username <bot> --token-name <name> --scopes write:repository --raw`. Der Name muss je Benutzer eindeutig sein.
+4. Den Token im Repo unter Settings → Actions → Secrets als `HEARTBEAT_TOKEN` eintragen.
+
+**Rotieren:** neuen Token wie in Schritt 3 erstellen, Secret `HEARTBEAT_TOKEN` überschreiben, den Workflow `heartbeat` unter Actions von Hand starten. Erst wenn er grün ist, den alten Token löschen (die CLI kann das nicht, die Zeile in der Tabelle `access_token` der Forgejo-Datenbank über ihre `id` entfernen). Schlägt der Lauf fehl, den alten Wert aus 1Password wieder eintragen.
+
 ## Deployment
 
 Die Website liegt auf [GitHub Pages](https://pages.github.com) unter der eigenen Domain `https://www.musikverein-hart.de` (als Custom Domain in den Repository-Settings hinterlegt).

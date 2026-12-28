@@ -89,4 +89,4 @@ Forgejo spiegelt das Repo per Push-Mirror nach GitHub, dort laufen nur noch die 
 
 ## Abweichungen von den Konventionen
 
-- Der Workflow `heartbeat` committet am 1. jedes Monats direkt nach `main` (Commit mit `[skip ci]`, löst kein Release aus). Sonst schaltet GitHub die geplanten Pages-Deploys nach 60 Tagen ohne Aktivität ab. `main` läuft dadurch vor `develop`. Das ist unkritisch, weil `develop` die Datei `.heartbeat` nie ändert, ein Merge von `develop` nach `main` bleibt also konfliktfrei.
+- Der Workflow `heartbeat` committet am 1. jedes Monats direkt nach `main` (Commit mit `[skip ci]`, löst kein Release aus). Sonst schaltet GitHub die geplanten Pages-Deploys nach 60 Tagen ohne Aktivität ab. Er pusht mit dem Token eines Bot-Benutzers aus der Push-Whitelist (Secret `HEARTBEAT_TOKEN`, siehe README), weil der automatische Token auf dem geschützten `main` scheitert. `main` läuft dadurch vor `develop`. Das ist unkritisch, weil `develop` die Datei `.heartbeat` nie ändert, ein Merge von `develop` nach `main` bleibt also konfliktfrei.

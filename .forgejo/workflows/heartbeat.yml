@@ -3,9 +3,12 @@ name: heartbeat
 # Monatlicher Commit, damit GitHub die geplanten Workflows (nächtlicher
 # Pages-Deploy) nicht nach 60 Tagen ohne Repo-Aktivität deaktiviert.
 # Der Commit landet in Forgejo und wird vom Push-Mirror nach GitHub gespiegelt.
-# "[skip ci]" verhindert, dass der Push auf GitHub den Pages-Workflow auslöst.
-# Der automatische Forgejo-Token hat Schreibrechte auf das eigene Repo,
-# ein "permissions"-Feld gibt es in Forgejo nicht.
+# "[skip ci]" verhindert, dass der Push auf GitHub den Pages-Workflow und in
+# Forgejo den Release-Workflow auslöst.
+# main ist geschützt: Der automatische Forgejo-Token kann dort nicht pushen
+# (Fehler 500 im pre-receive-Hook, "user does not exist [uid: -2]"). Deshalb
+# pusht ein Bot-Benutzer aus der Push-Whitelist, sein Token steht im Secret
+# HEARTBEAT_TOKEN (Einrichtung und Rotation siehe README).
 
 on:
   schedule:
@@ -20,7 +23,21 @@ jobs:
     container:
       image: node:22-bookworm
     steps:
+      - name: Secret prüfen
+        env:
+          HAS_TOKEN: ${{ secrets.HEARTBEAT_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "Secret HEARTBEAT_TOKEN fehlt, siehe README (Heartbeat)"
+            exit 1
+          fi
+
+      # Checkout legt den Token für den späteren Push in der Git-Konfiguration ab.
+      # Immer main, auch wenn der Lauf von Hand auf einem anderen Branch startet.
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.HEARTBEAT_TOKEN }}
 
       - name: Heartbeat-Commit erzeugen und pushen
         run: |
